@@ -1,0 +1,11 @@
+{
+  "name": "Translator Pro",
+  "description": "A comprehensive translation and language learning application with voice, OCR, and grammar features.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

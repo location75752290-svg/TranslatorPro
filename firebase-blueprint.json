@@ -1,0 +1,47 @@
+{
+  "entities": {
+    "TranslationHistory": {
+      "title": "Translation History Item",
+      "description": "A single translation history or favorite item",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique ID of the translation"
+        },
+        "sourceText": {
+          "type": "string"
+        },
+        "translatedText": {
+          "type": "string"
+        },
+        "sourceLang": {
+          "type": "string"
+        },
+        "targetLang": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "number",
+          "description": "Timestamp in milliseconds"
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who owns this history item"
+        }
+      },
+      "required": ["id", "sourceText", "translatedText", "sourceLang", "targetLang", "timestamp", "userId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/history/{historyId}": {
+      "schema": {
+        "$ref": "#/entities/TranslationHistory"
+      },
+      "description": "User's translation history and favorites"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTranslationHistory(data, historyId, userId) {
+      return data.keys().hasAll(['id', 'sourceText', 'translatedText', 'sourceLang', 'targetLang', 'timestamp', 'userId'])
+        && data.size() >= 7 && data.size() <= 8
+        && data.id == historyId
+        && data.userId == userId
+        && data.id is string && data.id.size() <= 128
+        && data.sourceText is string && data.sourceText.size() <= 10000
+        && data.translatedText is string && data.translatedText.size() <= 20000
+        && data.sourceLang is string && data.sourceLang.size() <= 20
+        && data.targetLang is string && data.targetLang.size() <= 20
+        && data.timestamp is number
+        && data.userId is string && data.userId.size() <= 128
+        && (!data.keys().hasAny(['isFavorite']) || data.isFavorite is bool);
+    }
+
+    match /users/{userId}/history/{historyId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      
+      allow create: if isSignedIn() 
+        && request.auth.uid == userId
+        && isValidId(historyId)
+        && isValidTranslationHistory(incoming(), historyId, userId);
+        
+      allow update: if isSignedIn() 
+        && request.auth.uid == userId
+        && isValidId(historyId)
+        && isValidTranslationHistory(incoming(), historyId, userId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isFavorite', 'timestamp']);
+        
+      allow delete: if isSignedIn() && request.auth.uid == userId && isValidId(historyId);
+    }
+  }
+}
